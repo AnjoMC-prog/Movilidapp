@@ -1,0 +1,10 @@
+# Documentación externa (no subir al repositorio)
+documentación/
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Datos locales, credenciales SMTP, base de datos, respaldos y expedientes
+storage/

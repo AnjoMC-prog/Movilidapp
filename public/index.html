@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Movilidad Académica — UPIICSA · IPN</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Barra Institucional Superior -->
+  <header class="top-header">
+    <div class="container header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="logo-badge">
+          <img src="/logoupiicsa/logoUPIICSA.jpeg" alt="Logo UPIICSA" class="brand-logo" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-inst">Instituto Politécnico Nacional · UPIICSA</span>
+          <h1 class="brand-title">Coordinación de Movilidad Académica</h1>
+          <span class="brand-sub">Sistema de Apoyo a Trámites de Nominación (PROMAI · PROMAN · PFL)</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <button type="button" class="nav-link active" data-view="convocatorias" id="navConvocatorias">
+          Convocatorias y Avisos
+        </button>
+        <button type="button" class="nav-link" data-view="consejos" id="navConsejos">
+          Consejos y Mapas Curriculares
+        </button>
+        <button type="button" class="nav-link" data-view="nominacion" id="navNominacion">
+          Mi Nominación
+        </button>
+        <button type="button" class="nav-link hidden" data-view="coordinacion" id="navCoordinacion">
+          Panel Coordinación
+        </button>
+        <button type="button" class="nav-link hidden" data-view="admin" id="navAdmin">
+          Administración y Respaldos
+        </button>
+      </nav>
+
+      <div class="user-toolbar" id="userToolbar">
+        <!-- Botón de Notificaciones Internas -->
+        <div class="notif-wrapper hidden" id="notifWrapper">
+          <button type="button" class="btn-icon" id="btnNotifToggle" title="Notificaciones y alertas">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge hidden" id="notifBadge">0</span>
+          </button>
+          <div class="notif-dropdown hidden" id="notifDropdown">
+            <div class="notif-header">
+              <strong>Notificaciones y Alertas</strong>
+              <button type="button" class="btn-link-sm" id="btnMarkAllRead">Marcar leídas</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+
+        <!-- Botones de Sesión -->
+        <div id="guestActions" class="auth-actions">
+          <button type="button" class="btn btn-outline-light" data-view="registro">Crear cuenta</button>
+          <button type="button" class="btn btn-gold" data-view="login">Iniciar sesión</button>
+        </div>
+
+        <div id="userActions" class="user-session hidden">
+          <div class="user-pill">
+            <span class="role-tag" id="sessionRoleTag">ALUMNO</span>
+            <span class="user-name" id="sessionUserName"></span>
+          </div>
+          <button type="button" class="btn btn-outline-light btn-sm" id="btnLogout">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor de Alertas Globales -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <main class="container main-content">
+    <!-- ================================================================
+         VISTA 1: CONVOCATORIAS, REQUISITOS, FECHAS Y AVISOS
+         ================================================================ -->
+    <section id="view-convocatorias" class="view-section">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <span class="pill-gold">Fase de Nominación 2026</span>
+          <h2>Convocatorias y Seguimiento de Movilidad Académica UPIICSA</h2>
+          <p>
+            Consulta en un solo canal institucional los requisitos, fechas importantes, avisos de la Coordinación,
+            mapas curriculares a partir del 4.º semestre y el seguimiento documental para las modalidades
+            <strong>PROMAI</strong>, <strong>PROMAN</strong> y <strong>PFL</strong>.
+          </p>
+          <div class="hero-buttons">
+            <button type="button" class="btn btn-gold" id="btnHeroNominarme">Postularme / Mi Nominación</button>
+            <button type="button" class="btn btn-outline-light" data-view="consejos">Consultar Consejos y Equivalencias</button>
+          </div>
+        </div>
+        <div class="hero-logo-card">
+          <img src="/logoupiicsa/logoUPIICSA.jpeg" alt="Escudo UPIICSA" />
+          <div class="hero-stats">
+            <div><strong>3</strong><span>Programas (PROMAI · PROMAN · PFL)</span></div>
+            <div><strong>6</strong><span>Programas Académicos UPIICSA</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avisos Oficiales de la Coordinación -->
+      <div class="section-header">
+        <div>
+          <h3>Avisos de la Coordinación de Movilidad Académica</h3>
+          <p class="text-muted">Comunicados generales y recordatorios oficiales publicados por el departamento</p>
+        </div>
+      </div>
+      <div id="avisosPublicosGrid" class="avisos-grid"></div>
+
+      <!-- Filtro por Modalidad y Listado de Convocatorias -->
+      <div class="section-header mt-lg">
+        <div>
+          <h3>Convocatorias Disponibles y Requisitos por Modalidad</h3>
+          <p class="text-muted">Identifica los requisitos de participación, documentos de nominación, promedio mínimo por carrera y fechas límite</p>
+        </div>
+        <div class="filter-pills" id="modalidadFilters">
+          <button type="button" class="pill-btn active" data-mod="TODAS">Todas las modalidades</button>
+          <button type="button" class="pill-btn" data-mod="PROMAI">PROMAI (Internacional)</button>
+          <button type="button" class="pill-btn" data-mod="PROMAN">PROMAN (Nacional)</button>
+          <button type="button" class="pill-btn" data-mod="PFL">PFL (Formación de Líderes)</button>
+        </div>
+      </div>
+
+      <div id="convocatoriasGrid" class="convocatorias-grid"></div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 2: CONSEJOS, MAPAS CURRICULARES Y PREGUNTAS FRECUENTES
+         ================================================================ -->
+    <section id="view-consejos" class="view-section hidden">
+      <div class="page-title-bar">
+        <div>
+          <span class="badge-green">Módulo de Consejos y Orientación</span>
+          <h2>Orientación de Equivalencias, Mapas Curriculares y Preguntas Frecuentes</h2>
+          <p class="text-muted">
+            Consulta la guía para elegir una institución destino mediante equivalencias académicas (4.º semestre en adelante),
+            descarga el formato oficial de tabla de equivalencias en Excel y resuelve dudas frecuentes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Sub-navegación de Consejos -->
+      <div class="tabs-bar" id="consejosTabs">
+        <button type="button" class="tab-btn active" data-tab="tab-institucion" id="btnTabInstitucion">
+          1. Elección de Institución y Guía de Equivalencias
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-mapas" id="btnTabMapas">
+          2. Mapas Curriculares UPIICSA (4.º a 8.º Semestre)
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-faq" id="btnTabFaq">
+          3. Preguntas Frecuentes (FAQ)
+        </button>
+      </div>
+
+      <!-- Sub-pestaña 1: Elección de Institución y Guía -->
+      <div id="tab-institucion" class="consejos-pane">
+        <div class="callout-card" id="calloutFormatoEquivalencias">
+          <div>
+            <h3>Formato Oficial de Tabla de Equivalencias Académicas (.xlsx)</h3>
+            <p>
+              Descarga el formato en Excel para estructurar las materias de la UPIICSA que te falten cursar, las materias en la universidad destino
+              y tu sugerencia de equivalencia, o bien llena la tabla interactiva directamente dentro de tu módulo de <strong>Mi Nominación</strong>.
+            </p>
+            <p class="disclaimer-text">
+              Nota: Esta herramienta facilita el acceso a los mapas curriculares y al formato de tabla de equivalencias para organizar tu propuesta;
+              la aprobación definitiva corresponde exclusivamente a las instancias académicas autorizadas.
+            </p>
+          </div>
+          <div class="callout-actions">
+            <a href="/api/consejos/plantilla-equivalencias.xlsx" class="btn btn-primary" download="FormatoTablaEquivalencias.xlsx">
+              Descargar Formato de Equivalencias (.xlsx)
+            </a>
+          </div>
+        </div>
+
+        <div class="section-header mt-md">
+          <div>
+            <h3>Guía Paso a Paso para Elegir Institución y Equivalencias</h3>
+            <p class="text-muted">Orientación secuencial para investigar compatibilidad académica y preparar tu expediente</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="btnAgregarPasoGuia">
+            + Agregar Nuevo Paso a la Guía
+          </button>
+        </div>
+        <div id="guiasEquivalenciasList" class="cards-stack mt-sm"></div>
+      </div>
+
+      <!-- Sub-pestaña 2: Consulta de Mapas Curriculares UPIICSA (4° Semestre en adelante) -->
+      <div id="tab-mapas" class="consejos-pane hidden">
+        <div class="callout-card mb-md">
+          <div>
+            <h3>Descarga del Formato de Tabla de Equivalencias (.xlsx)</h3>
+            <p>
+              Utiliza las unidades de aprendizaje de 4.º a 8.º semestre de tu mapa curricular listadas abajo para llenar tu tabla de equivalencias.
+              Puedes descargar aquí el formato oficial en Excel (<code>FormatoTablaEquivalencias.xlsx</code>).
+            </p>
+          </div>
+          <div class="callout-actions">
+            <a href="/api/consejos/plantilla-equivalencias.xlsx" class="btn btn-gold" download="FormatoTablaEquivalencias.xlsx">
+              Descargar FormatoTablaEquivalencias.xlsx
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h3>Catálogo de Mapas Curriculares UPIICSA (A partir de 4.º Semestre)</h3>
+              <p class="text-muted">
+                Selecciona tu carrera para consultar las unidades de aprendizaje de 4.º a 8.º semestre y optativas por trayectoria curricular,
+                así como visualizar el mapa curricular oficial en PDF.
+              </p>
+            </div>
+            <div class="controls-inline">
+              <label for="selectCarreraMapa" class="sr-only">Carrera</label>
+              <select id="selectCarreraMapa" class="form-select"></select>
+              <select id="selectSemestreMapa" class="form-select">
+                <option value="TODOS">Todos los semestres (4.º a 8.º)</option>
+                <option value="4">4.º Semestre</option>
+                <option value="5">5.º Semestre</option>
+                <option value="6">6.º Semestre</option>
+                <option value="7">7.º Semestre</option>
+                <option value="8">8.º Semestre</option>
+              </select>
+              <a id="linkMapaPdfOficial" href="/mapascurriculares/IngenieriaEnInformatica.pdf" target="_blank" rel="noopener" class="btn btn-outline">
+                Abrir Mapa Curricular PDF Oficial
+              </a>
+            </div>
+          </div>
+
+          <div class="table-responsive mt-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Clave</th>
+                  <th>Semestre</th>
+                  <th>Unidad de Aprendizaje UPIICSA</th>
+                  <th>Horas Teoría</th>
+                  <th>Horas Práctica</th>
+                  <th>T/H Semana</th>
+                  <th>Créditos TEPIC</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMapaCurricularBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-pestaña 3: Preguntas Frecuentes (FAQ) -->
+      <div id="tab-faq" class="consejos-pane hidden">
+        <div class="section-header">
+          <div>
+            <h3>Preguntas Frecuentes sobre el Proceso de Nominación</h3>
+            <p class="text-muted">Respuestas oficiales a las dudas recurrentes del alumnado aspirante</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm hidden" id="btnAgregarFaq">
+            + Agregar Nueva Pregunta Frecuente
+          </button>
+        </div>
+        <div id="faqList" class="faq-accordion mt-sm"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 3: REGISTRO DE CUENTA
+         ================================================================ -->
+    <section id="view-registro" class="view-section hidden">
+      <div class="auth-container">
+        <div class="card auth-card">
+          <div class="auth-card-header">
+            <span class="badge-green">Registro de Cuenta</span>
+            <h2>Registro de Alumnado Aspirante a Movilidad</h2>
+            <p class="text-muted">
+              Primero validamos tus requisitos académicos de elegibilidad según tu carrera (promedio mínimo de <strong>8.0 para Ingeniería</strong>
+              y <strong>8.5 para Licenciatura</strong>, situación académica regular y más del 50% de créditos) y posteriormente habilitamos el registro de tus datos personales.
+            </p>
+          </div>
+
+          <!-- Indicador de Fases -->
+          <div class="stepper-bar">
+            <div class="step-item active" id="stepInd1">
+              <span class="step-num">1</span>
+              <span>Fase 1: Validar Requisitos Académicos</span>
+            </div>
+            <div class="step-item" id="stepInd2">
+              <span class="step-num">2</span>
+              <span>Fase 2: Registrar Datos Personales</span>
+            </div>
+          </div>
+
+          <!-- FASE 1: VALIDAR REQUISITOS -->
+          <form id="formFase1Requisitos" class="form-grid">
+            <div class="form-group full-width">
+              <label for="regCarrera">Programa Académico en UPIICSA *</label>
+              <select id="regCarrera" class="form-select" required></select>
+              <small class="help-text" id="regCarreraPromedioHint">Promedio mínimo requerido: Ingeniería 8.0 · Licenciatura 8.5</small>
+            </div>
+
+            <div class="form-group">
+              <label for="regCreditos">Porcentaje de créditos aprobados (%) *</label>
+              <input type="number" id="regCreditos" class="form-input" step="0.1" min="0" max="100" placeholder="Ej. 62.5 (Requerido > 50%)" required />
+              <small class="help-text">Requisito: Contar con más del 50% de créditos aprobados.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="regPromedio">Promedio general actual *</label>
+              <input type="number" id="regPromedio" class="form-input" step="0.01" min="0" max="10" placeholder="Ej. 8.50 (Ing. ≥ 8.0 / Lic. ≥ 8.5)" required />
+              <small class="help-text">Mínimo 8.0 para Ingenierías y 8.5 para Licenciaturas.</small>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Situación académica actual (¿Eres alumno regular sin adeudos?) *</label>
+              <div class="radio-group">
+                <label class="radio-card">
+                  <input type="radio" name="regRegular" value="si" checked />
+                  <span><strong>Sí, soy alumno(a) regular</strong> (sin unidades de aprendizaje reprobadas)</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="regRegular" value="no" />
+                  <span>No (actualmente cuento con adeudo de materia)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Recuadro de Rechazo de Requisitos -->
+            <div id="boxRechazoRequisitos" class="alert-box alert-danger hidden full-width"></div>
+            <div id="boxExitoRequisitos" class="alert-box alert-success hidden full-width"></div>
+
+            <div class="form-actions full-width">
+              <button type="submit" class="btn btn-primary">Validar Requisitos Académicos</button>
+              <button type="button" class="btn btn-outline" data-view="login">Ya tengo cuenta · Iniciar sesión</button>
+            </div>
+          </form>
+
+          <!-- FASE 2: REGISTRAR DATOS PERSONALES -->
+          <form id="formFase2Datos" class="form-grid hidden mt-md">
+            <div class="form-group">
+              <label for="regNombre">Nombre(s) *</label>
+              <input type="text" id="regNombre" class="form-input" placeholder="Ej. Valeria" required />
+            </div>
+
+            <div class="form-group">
+              <label for="regApellidos">Apellidos *</label>
+              <input type="text" id="regApellidos" class="form-input" placeholder="Ej. Gómez Hernández" required />
+            </div>
+
+            <div class="form-group">
+              <label for="regBoleta">Número de Boleta (10 dígitos) *</label>
+              <input type="text" id="regBoleta" class="form-input" pattern="\d{8,12}" placeholder="Ej. 2022601999" required />
+              <small class="help-text">Utilizarás tu número de boleta para iniciar sesión.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="regCorreo">Correo institucional o de contacto *</label>
+              <input type="email" id="regCorreo" class="form-input" placeholder="ejemplo@alumno.ipn.mx" required />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="regPassword">Contraseña (mínimo 8 caracteres con letras y números) *</label>
+              <input type="password" id="regPassword" class="form-input" minlength="8" placeholder="Mínimo 8 caracteres alfanuméricos" required />
+            </div>
+
+            <div id="boxErrorRegistro" class="alert-box alert-danger hidden full-width"></div>
+
+            <div class="form-actions full-width">
+              <button type="button" class="btn btn-outline" id="btnVolverFase1">Modificar datos académicos</button>
+              <button type="submit" class="btn btn-primary">Crear Cuenta y Confirmar Registro</button>
+            </div>
+          </form>
+
+          <p class="privacy-note">
+            Aviso de privacidad académica: Los datos personales y académicos proporcionados se utilizan
+            exclusivamente con fines demostrativos y confidenciales dentro del entorno local del sistema de movilidad académica UPIICSA.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 4: INICIO DE SESIÓN
+         ================================================================ -->
+    <section id="view-login" class="view-section hidden">
+      <div class="auth-container">
+        <div class="card auth-card">
+          <div class="auth-card-header">
+            <span class="badge-green">Inicio de Sesión</span>
+            <h2>Acceso al Sistema de Movilidad UPIICSA</h2>
+            <p class="text-muted">
+              Ingresa tus credenciales individuales. Si eres alumno(a), ingresa tu <strong>número de boleta</strong> como usuario.
+            </p>
+          </div>
+
+          <form id="formLogin" class="form-grid">
+            <div class="form-group full-width">
+              <label for="loginUsuario">Usuario / Número de Boleta *</label>
+              <input type="text" id="loginUsuario" class="form-input" placeholder="Ingresa tu número de boleta o usuario" required />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="loginPassword">Contraseña *</label>
+              <input type="password" id="loginPassword" class="form-input" placeholder="Ingresa tu contraseña" required />
+            </div>
+
+            <div id="boxErrorLogin" class="alert-box alert-danger hidden full-width"></div>
+
+            <div class="form-actions full-width">
+              <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+              <button type="button" class="btn btn-outline" data-view="registro">Crear cuenta de alumno</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 5: NOMINACIÓN DEL ALUMNO
+         ================================================================ -->
+    <section id="view-nominacion" class="view-section hidden">
+      <div class="page-title-bar">
+        <div>
+          <span class="badge-green">Módulo de Nominación</span>
+          <h2>Mi Expediente de Nominación y Tabla de Equivalencias</h2>
+          <p class="text-muted">
+            Selecciona tu convocatoria, carga tus documentos de nominación (Certificado de inglés, Certificado adicional de idioma opcional,
+            Captura de formulario UPIICSA y Captura de formulario IPN), consulta el estado de tu postulación y elabora tu tabla de equivalencias exportable a Excel.
+          </p>
+        </div>
+        <div id="alumnoProfileSummary" class="profile-summary-card"></div>
+      </div>
+
+      <div id="alumnoNominacionContent"></div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 6: PANEL DE COORDINACIÓN DE MOVILIDAD ACADÉMICA
+         ================================================================ -->
+    <section id="view-coordinacion" class="view-section hidden">
+      <div class="page-title-bar">
+        <div>
+          <span class="badge-green">Coordinación de Movilidad Académica · María Cristina Ramos Altamirano</span>
+          <h2>Gestión de Expedientes, Convocatorias y Avisos</h2>
+          <p class="text-muted">
+            Revisa la documentación enviada por el alumnado, acepta o rechaza archivos con observaciones puntuales,
+            actualiza el estado de las nominaciones con envío de alerta al correo, descarga respaldos y publica convocatorias con enlaces oficiales o avisos.
+          </p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" id="coordTabs">
+        <button type="button" class="tab-btn active" data-tab="coord-tab-expedientes">
+          1. Revisión de Solicitudes y Expedientes
+        </button>
+        <button type="button" class="tab-btn" data-tab="coord-tab-convocatorias">
+          2. Gestión de Convocatorias, Fechas y Enlaces
+        </button>
+        <button type="button" class="tab-btn" data-tab="coord-tab-avisos">
+          3. Publicación de Avisos
+        </button>
+      </div>
+
+      <!-- Sub-vista Coordinación 1: Expedientes -->
+      <div id="coord-tab-expedientes" class="coord-pane">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h3>Solicitudes de Nominación Recibidas</h3>
+              <p class="text-muted">Filtra los expedientes pendientes de revisión, con documentos observados o dictaminados</p>
+            </div>
+            <div class="controls-inline">
+              <select id="coordFilterEstado" class="form-select">
+                <option value="TODOS">Todos los estados</option>
+                <option value="pendiente">Pendientes de revisión</option>
+                <option value="aceptado">Aceptados</option>
+                <option value="rechazado">Rechazados / Con observaciones</option>
+              </select>
+              <input type="search" id="coordSearchBoleta" class="form-input" placeholder="Buscar por boleta o nombre..." />
+            </div>
+          </div>
+
+          <div class="table-responsive mt-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Boleta y Alumno(a)</th>
+                  <th>Carrera UPIICSA</th>
+                  <th>Modalidad / Convocatoria</th>
+                  <th>Avance Documental</th>
+                  <th>Estado General</th>
+                  <th>Postulación Activa</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="coordPostulacionesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detalle del Expediente Seleccionado para Revisión -->
+        <div id="coordExpedienteDetail" class="card mt-md hidden"></div>
+      </div>
+
+      <!-- Sub-vista Coordinación 2: Convocatorias -->
+      <div id="coord-tab-convocatorias" class="coord-pane hidden">
+        <div class="grid-2-cols">
+          <div class="card">
+            <h3 id="formConvTitle">Registrar / Actualizar Convocatoria</h3>
+            <p class="text-muted">Al crear o actualizar una convocatoria se enviará automáticamente una alerta al correo de los alumnos registrados.</p>
+            <form id="formConvocatoria" class="form-grid mt-sm">
+              <input type="hidden" id="convId" value="0" />
+              <div class="form-group">
+                <label for="convModalidad">Modalidad *</label>
+                <select id="convModalidad" class="form-select" required>
+                  <option value="1">PROMAI (Internacional)</option>
+                  <option value="2">PROMAN (Nacional)</option>
+                  <option value="3">PFL (Formación de Líderes)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="convPeriodo">Periodo *</label>
+                <input type="text" id="convPeriodo" class="form-input" placeholder="Ej. 2026-2 (Ago-Dic)" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="convTitulo">Título de la Convocatoria *</label>
+                <input type="text" id="convTitulo" class="form-input" placeholder="Ej. Convocatoria PROMAI 2026-2" required />
+              </div>
+              <div class="form-group">
+                <label for="convApertura">Fecha de Apertura *</label>
+                <input type="date" id="convApertura" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label for="convCierre">Fecha Límite / Cierre *</label>
+                <input type="date" id="convCierre" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label for="convPromedio">Promedio Mínimo Base (Ing. 8.0 / Lic. 8.5) *</label>
+                <input type="number" id="convPromedio" class="form-input" step="0.1" value="8.0" required />
+              </div>
+              <div class="form-group">
+                <label for="convEstado">Estado *</label>
+                <select id="convEstado" class="form-select">
+                  <option value="abierta">Abierta</option>
+                  <option value="cerrada">Cerrada</option>
+                  <option value="borrador">Borrador</option>
+                </select>
+              </div>
+              <div class="form-group full-width">
+                <label for="convEnlace">Enlace a la Convocatoria Oficial (URL)</label>
+                <input type="url" id="convEnlace" class="form-input" placeholder="https://www.ipn.mx/dri/movilidad.html" />
+              </div>
+              <div class="form-group full-width">
+                <label for="convDescripcion">Descripción y Requisitos de la Convocatoria *</label>
+                <textarea id="convDescripcion" class="form-textarea" rows="3" required></textarea>
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Guardar Convocatoria y Enviar Alerta por Correo</button>
+                <button type="button" class="btn btn-outline" id="btnResetConvForm">Limpiar formulario</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Convocatorias Registradas</h3>
+            <div id="coordConvocatoriasList" class="cards-stack mt-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-vista Coordinación 3: Avisos -->
+      <div id="coord-tab-avisos" class="coord-pane hidden">
+        <div class="grid-2-cols">
+          <div class="card">
+            <h3>Publicar Nuevo Aviso General</h3>
+            <p class="text-muted">Al publicar un aviso, el alumnado activo recibe una notificación interna automáticamente.</p>
+            <form id="formNuevoAviso" class="form-grid mt-sm">
+              <div class="form-group full-width">
+                <label for="avisoTitulo">Título del Aviso *</label>
+                <input type="text" id="avisoTitulo" class="form-input" placeholder="Ej. Fechas de recepción documental" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="avisoContenido">Mensaje / Contenido *</label>
+                <textarea id="avisoContenido" class="form-textarea" rows="4" placeholder="Escribe el comunicado oficial..." required></textarea>
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Publicar Aviso</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Historial de Avisos Publicados</h3>
+            <div id="coordAvisosList" class="cards-stack mt-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISTA 7: ADMINISTRACIÓN, TRAZABILIDAD Y RESPALDOS
+         ================================================================ -->
+    <section id="view-admin" class="view-section hidden">
+      <div class="page-title-bar">
+        <div>
+          <span class="badge-green">Panel del Administrador del Sistema</span>
+          <h2>Gestión de Cuentas, Registro de Trazabilidad y Respaldos</h2>
+          <p class="text-muted">
+            Crea cuentas de coordinadores, cambia contraseñas, desactiva cuentas de usuario, consulta la bitácora inmutable
+            de auditoría y selecciona o descarga los respaldos completos del sistema.
+          </p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" id="adminTabs">
+        <button type="button" class="tab-btn active" data-tab="admin-tab-cuentas">
+          1. Gestión de Cuentas
+        </button>
+        <button type="button" class="tab-btn" data-tab="admin-tab-respaldos">
+          2. Respaldos del Sistema
+        </button>
+        <button type="button" class="tab-btn" data-tab="admin-tab-bitacora">
+          3. Registro de Trazabilidad de Solo Lectura
+        </button>
+      </div>
+
+      <!-- Sub-vista Admin 1: Gestión de Cuentas -->
+      <div id="admin-tab-cuentas" class="admin-pane">
+        <div class="grid-2-cols">
+          <!-- Crear cuenta de coordinador -->
+          <div class="card">
+            <h3>Crear Cuenta de Coordinador</h3>
+            <p class="text-muted">Registra una nueva cuenta con permisos de Coordinación de Movilidad Académica.</p>
+            <form id="formCrearCoordinador" class="form-grid mt-sm">
+              <div class="form-group">
+                <label for="coordNewUser">Nombre de usuario *</label>
+                <input type="text" id="coordNewUser" class="form-input" placeholder="Ej. coord_movilidad2" required />
+              </div>
+              <div class="form-group">
+                <label for="coordNewPass">Contraseña *</label>
+                <input type="password" id="coordNewPass" class="form-input" placeholder="Mín. 8 caracteres (letras y números)" required />
+              </div>
+              <div class="form-group">
+                <label for="coordNewNombre">Nombre(s) *</label>
+                <input type="text" id="coordNewNombre" class="form-input" placeholder="Ej. María Cristina" required />
+              </div>
+              <div class="form-group">
+                <label for="coordNewApellidos">Apellidos *</label>
+                <input type="text" id="coordNewApellidos" class="form-input" placeholder="Ej. Ramos Altamirano" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="coordNewCargo">Cargo en el Departamento *</label>
+                <input type="text" id="coordNewCargo" class="form-input" value="Coordinación de Movilidad Académica UPIICSA" required />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Confirmar Creación de Cuenta</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Cambiar contraseña -->
+          <div class="card">
+            <h3>Cambiar Contraseña de Usuario</h3>
+            <p class="text-muted">Actualiza la contraseña de cualquier cuenta registrada.</p>
+            <form id="formCambiarPasswordAdmin" class="form-grid mt-sm">
+              <div class="form-group full-width">
+                <label for="adminTargetUser">Usuario o Boleta *</label>
+                <input type="text" id="adminTargetUser" class="form-input" placeholder="Ingresa usuario o número de boleta" required />
+              </div>
+              <div class="form-group full-width">
+                <label for="adminNewPassword">Nueva Contraseña *</label>
+                <input type="password" id="adminNewPassword" class="form-input" placeholder="Mín. 8 caracteres combinando letras y números" required />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary">Confirmar Cambio de Contraseña</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Listado de cuentas activas y desactivación con buscador general y filtros de ordenamiento -->
+        <div class="card mt-md">
+          <div class="card-header-flex">
+            <div>
+              <h3>Cuentas Registradas y Desactivación de Usuarios</h3>
+              <p class="text-muted">Filtra o busca cuentas y ordénalas por fecha de registro o por rol en orden alfabético</p>
+            </div>
+            <div class="controls-inline">
+              <input type="search" id="adminSearchUsuarios" class="form-input" placeholder="Buscar por usuario, boleta, nombre, correo o rol..." />
+              <label for="adminSortUsuarios" class="text-muted" style="font-size:0.82rem;font-weight:700">Ordenar por:</label>
+              <select id="adminSortUsuarios" class="form-select">
+                <option value="fecha_desc">Fecha de registro (Descendente · Más recientes)</option>
+                <option value="fecha_asc">Fecha de registro (Ascendente · Más antiguos)</option>
+                <option value="rol_asc">Rol en orden alfabético (A → Z)</option>
+                <option value="rol_desc">Rol en orden alfabético (Z → A)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive mt-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Usuario / Boleta</th>
+                  <th>Nombre Completo</th>
+                  <th>Correo</th>
+                  <th>Rol</th>
+                  <th>Fecha de Registro</th>
+                  <th>Detalle Académico / Cargo</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsuariosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-vista Admin 2: Respaldos -->
+      <div id="admin-tab-respaldos" class="admin-pane hidden">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h3>Respaldos Disponibles del Sistema (Base de Datos y Expedientes)</h3>
+              <p class="text-muted">
+                Selecciona un respaldo de la lista para revisar su fecha y ubicación, confirma la descarga y guarda el archivo ZIP en tu equipo.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnGenerarRespaldoAhora">
+              Generar Nuevo Respaldo Ahora
+            </button>
+          </div>
+
+          <div id="adminRespaldosList" class="mt-sm"></div>
+        </div>
+      </div>
+
+      <!-- Sub-vista Admin 3: Registro de Trazabilidad con filtros por fecha, hora, usuario, buscador y orden -->
+      <div id="admin-tab-bitacora" class="admin-pane hidden">
+        <div class="card">
+          <div>
+            <h3>Bitácora de Auditoría y Registro de Trazabilidad (Solo Lectura)</h3>
+            <p class="text-muted">
+              Evidencia cronológica inmutable de eventos críticos: inicios de sesión, postulaciones, revisión o rechazo de documentos,
+              publicación de convocatorias/avisos, alertas de correo, gestión de cuentas y respaldos.
+            </p>
+          </div>
+
+          <div class="filter-toolbar mt-md">
+            <div class="form-group">
+              <label for="bitacoraFecha">Filtrar por Fecha</label>
+              <input type="date" id="bitacoraFecha" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="bitacoraHora">Filtrar por Hora (HH:MM o HH)</label>
+              <input type="text" id="bitacoraHora" class="form-input" placeholder="Ej. 14:30 o 16:" />
+            </div>
+            <div class="form-group">
+              <label for="bitacoraUsuario">Filtrar por Usuario</label>
+              <select id="bitacoraUsuario" class="form-select">
+                <option value="TODOS">Todos los usuarios</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bitacoraSearch">Buscador General</label>
+              <input type="search" id="bitacoraSearch" class="form-input" placeholder="Acción, entidad o detalle..." />
+            </div>
+            <div class="form-group">
+              <label for="bitacoraOrden">Orden Cronológico</label>
+              <select id="bitacoraOrden" class="form-select">
+                <option value="desc">Descendente (Más recientes primero)</option>
+                <option value="asc">Ascendente (Más antiguos primero)</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end">
+              <button type="button" class="btn btn-outline btn-sm" id="btnLimpiarFiltrosBitacora">Limpiar filtros</button>
+            </div>
+          </div>
+
+          <div class="table-responsive mt-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Usuario Responsable</th>
+                  <th>Rol</th>
+                  <th>Acción Registrada</th>
+                  <th>Entidad</th>
+                  <th>Detalle del Evento</th>
+                </tr>
+              </thead>
+              <tbody id="adminBitacoraBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Confirmación Universal -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Confirmación</h3>
+        <button type="button" class="btn-close" id="btnModalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/logoupiicsa/logoUPIICSA.jpeg" alt="UPIICSA" class="footer-logo" />
+        <div>
+          <strong>Unidad Profesional Interdisciplinaria de Ingeniería y Ciencias Sociales y Administrativas (UPIICSA)</strong>
+          <p>Instituto Politécnico Nacional · Coordinación de Movilidad Académica · Sistema Web de Apoyo a la Nominación 2026</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>Modalidades: PROMAI · PROMAN · PFL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
